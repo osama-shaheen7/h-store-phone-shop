@@ -5,6 +5,8 @@ const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const { AppService, defaultBackupFileName } = require('./services/appService');
 
 let service = null;
+// Test/screenshot hooks are disabled in the packaged (production) app.
+const TEST_HOOKS = !app.isPackaged;
 let mainWindow = null;
 
 function dbPath() {
@@ -19,18 +21,19 @@ function backupsDir() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: Number(process.env.PHONE_SHOP_WINDOW_WIDTH) || 1280,
-    height: Number(process.env.PHONE_SHOP_WINDOW_HEIGHT) || 860,
+    width: (TEST_HOOKS && Number(process.env.PHONE_SHOP_WINDOW_WIDTH)) || 1280,
+    height: (TEST_HOOKS && Number(process.env.PHONE_SHOP_WINDOW_HEIGHT)) || 860,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   // التقاط شاشة اختياري للاختبار فقط عند تعيين متغير البيئة،
   // مع إمكانية فتح قسم معين قبل الالتقاط.
-  if (process.env.PHONE_SHOP_SCREENSHOT) {
+  if (TEST_HOOKS && process.env.PHONE_SHOP_SCREENSHOT) {
     mainWindow.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
@@ -63,14 +66,14 @@ function createWindow() {
 }
 
 // للاختبار فقط: مجلد بيانات بديل حتى لا تلمس لقطات الشاشة بيانات حقيقية.
-if (process.env.PHONE_SHOP_USER_DATA) {
+if (TEST_HOOKS && process.env.PHONE_SHOP_USER_DATA) {
   app.setPath('userData', process.env.PHONE_SHOP_USER_DATA);
 }
 
 app.whenReady().then(() => {
   service = new AppService(dbPath()).init();
   // للاختبار فقط: فتح وضع التجربة ببيانات مثال منفصلة قبل عرض النافذة.
-  if (process.env.PHONE_SHOP_DEMO === '1') service.openDemo();
+  if (TEST_HOOKS && process.env.PHONE_SHOP_DEMO === '1') service.openDemo();
 
   ipcMain.handle('app:getStatus', () => service.getStatus());
 
