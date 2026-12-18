@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>H store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- أيقونات SVG داخلية: بتترسم على أي نظام من غير خط إيموجي -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.2A2 2 0 0 0 9.4 18h8.9a2 2 0 0 0 2-1.6L22 8H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.6" fill="currentColor"/><circle cx="18" cy="21" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4.5 4.5 0 0 1 5.7-4.3l-3 3 1 2.6 2.6 1a4.5 4.5 0 0 1-5.9 4.4L7 21.1a2.1 2.1 0 0 1-3-3l7.9-7.9a4.5 4.5 0 0 1 2.6-3.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v12M15 8.5c-.7-1-1.8-1.5-3-1.5-1.9 0-3.2 1-3.2 2.4 0 3.4 6.6 1.8 6.6 4.7 0 1.5-1.5 2.4-3.4 2.4-1.3 0-2.5-.6-3.2-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="4" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="13" width="4" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 20a4 4 0 0 1-4 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2.5V8M15 2.5V8M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.5v6c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 11.5 2.2 2.2L15.5 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-case" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10.2" cy="6" r="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.8" cy="6" r="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.7 20a2 2 0 0 1-3.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+  <div class="app">
+    <aside class="side">
+      <div class="logo">
+        <h1 id="shopName">H store</h1>
+        <small dir="ltr">Mobile Store System</small>
+      </div>
+      <nav id="mainNav" class="nav" aria-label="أقسام البرنامج">
+        <button type="button" data-tab="home" class="active"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg>الرئيسية</button>
+        <button type="button" data-tab="sale"><svg class="ic" aria-hidden="true"><use href="#i-cart"></use></svg>بيع</button>
+        <button type="button" data-tab="purchase"><svg class="ic" aria-hidden="true"><use href="#i-phone"></use></svg>شراء</button>
+        <button type="button" data-tab="stock"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg>المخزن</button>
+        <button type="button" data-tab="repairs"><svg class="ic" aria-hidden="true"><use href="#i-wrench"></use></svg>الصيانة</button>
+        <button type="button" data-tab="debts"><svg class="ic" aria-hidden="true"><use href="#i-money"></use></svg>الديون</button>
+        <button type="button" data-tab="treasury"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg>الخزنة</button>
+        <button type="button" id="moreNavBtn" class="more-btn" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg>المزيد</button>
+        <span id="moreNav" class="more-nav hidden">
+          <button type="button" data-tab="reports"><svg class="ic" aria-hidden="true"><use href="#i-chart"></use></svg>التقارير</button>
+          <button type="button" data-tab="audit"><svg class="ic" aria-hidden="true"><use href="#i-list"></use></svg>حصل إيه؟</button>
+          <button type="button" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"></use></svg>الإعدادات والنسخة الاحتياطية</button>
+        </span>
+      </nav>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <h2 class="screen-title"><span id="screenTitle">الرئيسية</span><svg class="title-icon" aria-hidden="true"><use id="screenTitleIcon" href="#i-home"></use></svg></h2>
+        <div class="header-search">
+          <label class="sr-only" for="topSearch">بحث شامل</label>
+          <input id="topSearch" type="search" placeholder="دوّر برقم IMEI أو اسم عميل أو موديل…">
+          <button id="topSearchBtn" type="button">بحث</button>
+        </div>
+      </header>
+
+      <main>
+        <p id="demoBanner" class="warn-box hidden"><svg class="banner-icon" aria-hidden="true"><use href="#i-info"></use></svg><span>أنت في وضع التجربة بيانات مثال فقط. يفضل الحقيقي مش بيتأثر.</span></p>
+
+    <!-- ============ الرئيسية ============ -->
+    <section id="tab-home">
+      <p id="homeGreeting" class="greet"></p>
+      <div id="dashboard" class="kpi-grid"></div>
+      <div class="card quick-actions-card">
+        <h3 class="quick-title"><svg class="head-icon" aria-hidden="true"><use href="#i-bolt"></use></svg>إجراءات سريعة</h3>
+      <div class="big-actions">
+        <button type="button" class="big-action sale" data-goto="sale"><svg class="action-icon" aria-hidden="true"><use href="#i-cart"></use></svg>بيع</button>
+        <button type="button" class="big-action buy" data-goto="purchase"><svg class="action-icon" aria-hidden="true"><use href="#i-phone"></use></svg>شراء مستعمل</button>
+        <button type="button" class="big-action repair" data-goto="repairs"><svg class="action-icon" aria-hidden="true"><use href="#i-wrench"></use></svg>صيانة</button>
+        <button type="button" class="big-action debt" data-goto="debts"><svg class="action-icon" aria-hidden="true"><use href="#i-money"></use></svg>ديون العملاء</button>
+      </div>
+      </div>
+
+      <div id="heldSalesHome"></div>
+      <div id="homeSearchResults"></div>
+
+      <div id="homeWarnings"></div>
+
+    </section>
+
+    <!-- ============ البيع ============ -->
+    <section id="tab-sale" class="hidden">
+      <div id="heldSalesBar"></div>
+      <div class="sale-layout">
+        <div class="card sale-items">
+          <h2>هتبيع إيه؟</h2>
+          <div id="saleCategories" class="sale-categories" role="group" aria-label="نوع اللي هيتباع">
+            <button type="button" class="sale-cat active" data-sale-category="phone">
+              <span class="cat-name"><svg class="cat-icon" aria-hidden="true"><use href="#i-phone"></use></svg> موبايل</span>
+              <span class="cat-sub">الآيفون بيظهر الأول</span>
+            </button>
+            <button type="button" class="sale-cat" data-sale-category="headset">
+              <span class="cat-name"><svg class="cat-icon" aria-hidden="true"><use href="#i-headset"></use></svg> سماعة</span>
+            </button>
+            <button type="button" class="sale-cat" data-sale-category="charger">
+              <span class="cat-name"><svg class="cat-icon" aria-hidden="true"><use href="#i-plug"></use></svg> شاحن</span>
+            </button>
+            <button type="button" class="sale-cat" data-sale-category="screen">
+              <span class="cat-name"><svg class="cat-icon" aria-hidden="true"><use href="#i-shield"></use></svg> اسكرينة</span>
+            </button>
+            <button type="button" class="sale-cat" data-sale-category="case">
+              <span class="cat-name"><svg class="cat-icon" aria-hidden="true"><use href="#i-case"></use></svg> جراب</span>
+            </button>
+            <button type="button" class="sale-cat" data-sale-category="other">
+              <span class="cat-name"><svg class="cat-icon" aria-hidden="true"><use href="#i-plus"></use></svg> غيره</span>
+              <span class="cat-sub">اكتب اسمها</span>
+            </button>
+          </div>
+          <label class="search-field">دوّر في اللي هيتباع
+            <input id="saleSearch" type="search" placeholder="دوّر برقم IMEI أو الموديل…">
+          </label>
+
+          <div id="salePhonePanel">
+            <div id="saleFilters" class="chip-row"></div>
+            <h3>موبايلات مستعملة <span class="muted">(دوس على السطر يختاره)</span></h3>
+            <div id="salePhones" class="device-rows"></div>
+          </div>
+
+          <div id="saleAccessoryPanel" class="hidden">
+            <h3 id="saleAccessoryTitle">إكسسوارات</h3>
+            <div id="saleAccessories" class="device-rows"></div>
+            <div id="saleAccessoryEmpty" class="empty-box hidden"></div>
+            <button type="button" id="quickAddToggle" class="secondary quick-add-toggle">
+              + صنف جديد مش موجود في المخزن
+            </button>
+            <div id="quickAddBox" class="quick-add-box hidden">
+              <h3 id="quickAddTitle">إضافة سريعة للمخزن</h3>
+              <label>اسم الصنف <input id="qaName" placeholder="مثال: سماعة بلوتوث"></label>
+              <div class="two-col">
+                <label>سعر بداية البيع (جنيه) <input id="qaPrice" type="number" min="0" step="100"></label>
+                <label>تكلفة الواحدة (جنيه) <input id="qaCost" type="number" min="0" step="100"></label>
+              </div>
+              <label>الكمية اللي عندك <input id="qaQty" type="number" min="1" step="1" value="1"></label>
+              <p class="muted">هتتسجل كبضاعة موجودة أصلًا من غير دفع ولا دين، وتظهر هنا على طول للبيع.</p>
+              <button type="button" id="quickAddBtn" class="big-submit">ضيفها للمخزن وحط واحدة في البيعة</button>
+            </div>
+          </div>
+
+          <div id="saleOtherPanel" class="hidden">
+            <h3>حاجة تانية هتتباع</h3>
+            <div class="simple-form">
+              <label>اسم الحاجة
+                <input id="otherName" placeholder="مثال: وصلة شحن، تركيب اسكرينة، باور بانك…">
+              </label>
+              <div class="two-col">
+                <label>السعر النهائي المتفق عليه
+                  <input id="otherPrice" type="number" min="0" step="100">
+                </label>
+                <label>التكلفة (جنيه، اختيارية)
+                  <input id="otherCost" type="number" min="0" step="100"
+                    placeholder="سيبها فاضية لو مش عارف">
+                </label>
+              </div>
+              <p class="muted">مش هتدخل المخزن ولا هتسيب صنف وهمي. لو ما كتبتش التكلفة
+                هنسألك تأكيد قبل التسجيل لأن الربح هيتحسب بسعر البيع كله.</p>
+              <button type="button" id="otherAddBtn" class="big-submit">ضيفها للبيعة</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="saleForm" class="card sale-summary">
+          <div class="summary-scroll">
+          <h2>ملخص البيعة</h2>
+          <p class="muted">السعر اللي في المخزن سعر بداية البيع — عدّل السعر النهائي المتفق عليه لكل سطر.</p>
+          <p id="salePayState" class="sale-pay-state"></p>
+          <div id="saleLines"><p class="muted">لسه ما اخترتش حاجة. دوس على موبايل أو إكسسوار.</p></div>
+          <div class="total-row"><span>الإجمالي</span><strong id="saleTotal">0 ج</strong></div>
+
+          <h3>هيدفع إزاي؟ <span class="muted">(الكل كاش جاهز لوحده)</span></h3>
+          <div class="pay-methods" id="salePayMethods">
+            <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+            <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+            <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+          </div>
+          <div id="salePayFields">
+            <label class="pay-field" data-field="cash">كاش (جنيه)
+              <input id="saleCash" type="number" min="0" step="100" value="0"></label>
+            <label class="pay-field hidden" data-field="vodafone">فودافون كاش (جنيه)
+              <input id="saleVodafone" type="number" min="0" step="100" value="0"></label>
+            <label class="pay-field hidden" data-field="instapay">إنستاباي (جنيه)
+              <input id="saleInstapay" type="number" min="0" step="100" value="0"></label>
+          </div>
+          <p class="muted pay-hint">الافتراضي الكل كاش. دوس وسيلة تانية بس لو الدفع متقسم.</p>
+          <p id="salePreview" class="preview"></p>
+          <details class="more" id="saleDebtDetails">
+            <summary>عميل بالاسم / دفع جزئي أو دين (نادر)</summary>
+            <h3>العميل</h3>
+            <div id="saleCustomerPicker"></div>
+            <div class="chip-row" id="saleQuickPay">
+              <button type="button" class="chip" data-quick-pay="full">الكل دلوقتي</button>
+              <button type="button" class="chip" data-quick-pay="half">النص والباقي دين</button>
+              <button type="button" class="chip" data-quick-pay="debt">كله دين</button>
+            </div>
+            <label>من رصيد دائن للعميل (جنيه)
+              <input id="saleCredit" type="number" min="0" step="100" value="0"></label>
+            <p class="muted">الرصيد الدائن بييجي من مرتجع أو رد مبلغ قبل كده، وبيظهر جنب اسم العميل.
+              أي باقي مش مدفوع هيبقى دين على العميل المختار.</p>
+          </details>
+          </div>
+          <button type="submit" class="big-submit">سجّل البيعة</button>
+          <button type="button" id="holdSaleBtn" class="secondary hold-sale-btn">علّق البيعة وكمّلها بعدين</button>
+
+          <!-- شريط ثابت تحت على الشاشات الضيقة: السعر النهائي المتفق
+               عليه يبان فور اختيار الجهاز من غير تمرير، من غير ربح
+               عشان ما يزحمش الشريط. -->
+          <div id="saleHaggleBar" class="sale-haggle-bar hidden">
+            <div class="haggle-bar-main">
+              <div id="saleHaggleLines" class="haggle-bar-lines hidden"></div>
+              <span id="saleHaggleName" class="haggle-bar-name"></span>
+              <label class="haggle-bar-price">السعر النهائي المتفق عليه
+                <span class="haggle-stepper">
+                  <button type="button" id="saleHaggleDown" aria-label="نقّص السعر النهائي المتفق عليه 100">−100</button>
+                  <input id="saleHagglePrice" type="number" min="0" step="100" inputmode="numeric">
+                  <button type="button" id="saleHaggleUp" aria-label="زوّد السعر النهائي المتفق عليه 100">+100</button>
+                </span>
+              </label>
+            </div>
+            <div class="haggle-bar-side">
+              <span id="saleHaggleTotal" class="haggle-bar-total"></span>
+              <button type="submit" class="haggle-bar-submit">سجّل البيعة</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <details class="card more">
+        <summary><strong>آخر المبيعات — السعر المتفق عليه / تصحيح السعر / مرتجع / استبدال</strong></summary>
+        <p class="muted">كل بيعة باين سعرها المتفق عليه الفعلي. لو السعر اتسجل غلط دوس «تصحيح السعر» واكتب السعر الصحيح والسبب، وفرق الفلوس هيتسوى بقيود موثقة والربح والخزنة والدين هيتصححوا من غير تعديل ساكت. المرتجع بيرجع العملية بحركة عكسية موثقة من غير حذف الأصل.</p>
+        <div id="salesTable"></div>
+      </details>
+    </section>
+
+    <!-- ============ الشراء والموردون ============ -->
+    <section id="tab-purchase" class="hidden">
+      <div class="chip-row" id="purchaseSubTabs">
+        <button type="button" class="chip active" data-panel="buyPhone">شراء مستعمل</button>
+        <button type="button" class="chip" data-panel="buyAccessory">شراء إكسسوارات</button>
+        <button type="button" class="chip" data-panel="suppliers">الموردين والسداد</button>
+      </div>
+
+      <div class="card" data-purchase-panel="buyPhone">
+        <h2>شراء موبايل مستعمل</h2>
+        <p class="screen-intro">اختار الماركة والمساحة والضريبة والحالة بالدوس، واكتب الموديل وIMEI والسعر بس.</p>
+        <form id="phoneForm" class="simple-form">
+          <div>
+            <div class="section-heading">الجهاز</div>
+            <span class="field-title">الماركة</span>
+            <div id="phBrands" class="chip-row"></div>
+          </div>
+          <div>
+            <span class="field-title">آخر موديلات اشتغلت فيها (دوس يعبّي الموديل)</span>
+            <div id="phRecentModels" class="chip-row"></div>
+          </div>
+          <label>الموديل
+            <input id="phModel" required placeholder="دوس واختار، أو اكتب للفلترة…" autocomplete="off">
+          </label>
+          <label>رقم IMEI
+            <input id="phImei1" required inputmode="numeric" placeholder="الرقم اللي على العلبة أو *#06#">
+          </label>
+          <div>
+            <span class="field-title">المساحة</span>
+            <div id="phStorageChips" class="chip-row"></div>
+          </div>
+          <div>
+            <span class="field-title">صحة البطارية %</span>
+            <div class="stepper-row">
+              <button type="button" class="stepper" data-battery-step="-5">−5</button>
+              <button type="button" class="stepper" data-battery-step="-1">−</button>
+              <input id="phBattery" type="number" min="0" max="100" step="1" placeholder="فاضية">
+              <button type="button" class="stepper" data-battery-step="1">+</button>
+              <button type="button" class="stepper" data-battery-step="5">+5</button>
+            </div>
+            <input id="phBatteryRange" type="range" min="0" max="100" step="1" value="0"
+              class="battery-empty" aria-label="اسحب لتحديد صحة البطارية">
+            <div class="chip-row">
+              <button type="button" class="chip" id="phBatteryClear">مش مقاسة — سيبها فاضية</button>
+              <span class="field-hint">الخانة الفاضية معناها ما قستهاش، ومش هتتسجل برقم وهمي.</span>
+            </div>
+          </div>
+          <div>
+            <div class="section-heading">الضريبة والحالة والفحص</div>
+            <span class="field-title">الضريبة</span>
+            <div id="phTaxToggle" class="toggle-row">
+              <button type="button" class="toggle-btn tax-paid" data-tax="paid">مدفوعة</button>
+              <button type="button" class="toggle-btn tax-unpaid active" data-tax="unpaid">مش مدفوعة</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-title">حالة الجهاز</span>
+            <div id="phConditionChips" class="chip-row"></div>
+          </div>
+          <div>
+            <span class="field-title">فحص سريع (دوس على اللي اتأكدت منه)</span>
+            <div class="chip-row">
+              <button type="button" class="chip" id="phCheckAll">الكل سليم ✓</button>
+            </div>
+            <div id="phCheckChips" class="chip-row"></div>
+          </div>
+          <div class="section-heading">السعر والدفع</div>
+          <div class="two-col">
+            <label>اشتريته بكام؟ (جنيه) <input id="phCost" type="number" min="0" step="100" required></label>
+            <label>سعر بداية البيع (جنيه) <input id="phSalePrice" type="number" min="0" step="100"></label>
+          </div>
+          <p id="phProfitPreview" class="preview"></p>
+          <details class="more supplier-details" id="phSupplierDetails">
+            <summary>المورد (اختياري) — سيبه مقفول لو الشراء من زبون</summary>
+            <p class="field-hint">مش لازم تسجل اسم البائع ولا بطاقته. افتح بس لو الشراء من مورد ولسه له باقي.</p>
+            <div id="phSupplierPicker"></div>
+          </details>
+          <div>
+            <span class="field-title">دفعت إزاي؟</span>
+            <div class="pay-methods" data-pay-group="ph">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip" data-paid-mode="full">دفعت الكل</button>
+              <button type="button" class="chip" data-paid-mode="part">دفعت جزء</button>
+              <button type="button" class="chip" data-paid-mode="none">لسه ما دفعتش</button>
+            </div>
+            <label id="phPaidWrap" class="hidden">المدفوع دلوقتي (جنيه)
+              <input id="phPaid" type="number" min="0" step="100"></label>
+            <p id="phRemainPreview" class="preview"></p>
+          </div>
+          <details class="more">
+            <summary>اختيارات أكتر</summary>
+            <label>IMEI التاني (اختياري) <input id="phImei2"></label>
+            <label>ملحوظة زيادة <input id="phNotes" placeholder="مثال: مغير شاشة قبل كده"></label>
+            <label class="check"><input id="phOpening" type="checkbox">
+              دي بضاعة موجودة أصلًا من الدفتر (افتتاحية، من غير دفع ولا دين)</label>
+          </details>
+          <button type="submit" class="big-submit">تسجيل الشراء ودخول المخزن</button>
+        </form>
+      </div>
+
+      <div class="card hidden" data-purchase-panel="buyAccessory">
+        <h2>شراء إكسسوارات</h2>
+        <p class="screen-intro">الكمية وسعر الواحدة، والباقي للمورد بيتحسب لوحده.</p>
+        <form id="accessoryForm" class="simple-form">
+          <div>
+            <span class="field-title">نوع الإكسسوار (دوس يبدأ الاسم)</span>
+            <div class="chip-row" id="acCategoryChips">
+              <button type="button" class="chip" data-ac-cat="سماعة">سماعة</button>
+              <button type="button" class="chip" data-ac-cat="شاحن">شاحن</button>
+              <button type="button" class="chip" data-ac-cat="اسكرينة">اسكرينة</button>
+              <button type="button" class="chip" data-ac-cat="جراب">جراب</button>
+              <button type="button" class="chip" data-ac-cat="كابل">كابل</button>
+              <button type="button" class="chip" data-ac-cat="باور بانك">باور بانك</button>
+            </div>
+          </div>
+          <label>اسم الصنف
+            <input id="acName" required list="knownAccessoriesList" placeholder="مثال: شاحن سريع" autocomplete="off">
+            <datalist id="knownAccessoriesList"></datalist>
+          </label>
+          <div class="two-col">
+            <label>الكمية <input id="acQty" type="number" min="1" step="1" value="1" required></label>
+            <label>سعر شراء الواحدة (جنيه) <input id="acUnitCost" type="number" min="0" step="100" required></label>
+          </div>
+          <label>سعر بداية البيع (جنيه) <input id="acSalePrice" type="number" min="0" step="100"></label>
+          <p id="acPreview" class="preview"></p>
+          <details class="more supplier-details" id="acSupplierDetails">
+            <summary>المورد (اختياري) — افتح بس لو لسه له باقي</summary>
+            <div id="acSupplierPicker"></div>
+          </details>
+          <div>
+            <span class="field-title">دفعت إزاي؟</span>
+            <div class="pay-methods" data-pay-group="ac">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+            <label>المدفوع دلوقتي (جنيه، سيبه فاضي لو دفعت الكل)
+              <input id="acPaid" type="number" min="0" step="100"></label>
+          </div>
+          <details class="more">
+            <summary>اختيارات أكتر</summary>
+            <label class="check"><input id="acOpening" type="checkbox">
+              دي بضاعة موجودة أصلًا من الدفتر (افتتاحية)</label>
+          </details>
+          <button type="submit" class="big-submit">تسجيل الشراء</button>
+        </form>
+      </div>
+
+      <div class="hidden" data-purchase-panel="suppliers">
+        <div class="split-layout">
+        <div class="card list-panel">
+          <h2>الموردين <span class="muted">(آخر من اتعاملت معاهم الأول)</span></h2>
+          <div id="suppliersSummary" class="summary-strip"></div>
+          <div id="suppliersList"></div>
+          <details class="more">
+            <summary>إضافة مورد جديد</summary>
+            <form id="supplierForm" class="simple-form">
+              <label>اسم المورد <input id="supName" required></label>
+              <label>رقم الهاتف (اختياري) <input id="supPhone"></label>
+              <p class="muted">مورد بضاعة وإكسسوارات. محلا الصيانة ثابتان وبيتسموا من الإعدادات،
+                وتسويتهم من شاشة الصيانة.</p>
+              <button type="submit">إضافة المورد</button>
+            </form>
+          </details>
+        </div>
+
+        <div class="card details-panel">
+          <h2>سداد مبلغ لمورد</h2>
+          <div id="supplierDetails"></div>
+          <form id="paySupplierForm" class="simple-form">
+            <label>عملية الشراء اللي عليها باقي <select id="payPurchase" required></select></label>
+            <div class="chip-row">
+              <button type="button" class="chip" data-quick-amount="payAmount:1">الكل</button>
+              <button type="button" class="chip" data-quick-amount="payAmount:0.5">النص</button>
+            </div>
+            <label>مبلغ السداد (جنيه) <input id="payAmount" type="number" min="0" step="100" required></label>
+            <div class="pay-methods" data-pay-group="pay">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+            <button type="submit" class="big-submit">تسجيل السداد</button>
+          </form>
+        </div>
+
+        </div>
+        <details class="card more">
+          <summary><strong>مرتجع لمورد</strong></summary>
+          <form id="supplierReturnForm" class="simple-form">
+            <label>عملية الشراء <select id="srPurchase" required></select></label>
+            <label>الصنف اللي هيرجع <select id="srItem" required></select></label>
+            <label>الكمية <input id="srQty" type="number" min="1" step="1" value="1"></label>
+            <label>سبب المرتجع <input id="srReason" required placeholder="مثال: فيه عيب"></label>
+            <label>المسترد من المورد (جنيه، الباقي هيقلل المستحق له)
+              <input id="srRefund" type="number" min="0" step="100" value="0"></label>
+            <div>
+              <span class="field-title">المسترد هيوصلك إزاي؟</span>
+              <div class="pay-methods" data-pay-group="sr">
+                <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+                <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+                <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+              </div>
+            </div>
+            <p id="srPreview" class="preview"></p>
+            <button type="submit">تسجيل مرتجع المورد</button>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ المخزن ============ -->
+    <section id="tab-stock" class="hidden">
+      <div class="card">
+        <div class="stock-head">
+          <h2>المخزن</h2>
+          <button type="button" id="stockAddBtn" class="stock-add-btn">+ إضافة للمخزون</button>
+        </div>
+        <p id="stockLine" class="stock-line"></p>
+        <p class="screen-intro">دوّر من بحث الشاشة اللي فوق. دوس على سطر الموديل يفتح أجهزته،
+          وكل جهاز تحته زر بيع على طول.</p>
+        <div id="stockFilters" class="chip-row"></div>
+        <h3>موبايلات مستعملة</h3>
+        <div id="stockPhones" class="stock-rows"></div>
+        <h3>إكسسوارات</h3>
+        <div id="stockAccessories" class="stock-rows"></div>
+      </div>
+      <details class="card more" id="lowStockPanel">
+        <summary><strong>قرب يخلص — اطلب من المورد</strong></summary>
+        <p class="muted">كل صنف قرب يخلص بآخر مورد وآخر سعر شراء، وزر ينسخ نص طلب جاهز لكل مورد. النسخ بس، البرنامج مش بيبعت حاجة.</p>
+        <div id="lowStockList"></div>
+      </details>
+      <details class="card more">
+        <summary><strong>تعديل كمية إكسسوار يدويًا (جرد)</strong></summary>
+        <form id="adjustForm" class="simple-form">
+          <label>الصنف <select id="adjustItem" required></select></label>
+          <label>التعديل (مثال: 5 أو -2) <input id="adjustDelta" type="number" step="1" required></label>
+          <label>السبب (مطلوب) <input id="adjustReason" required placeholder="مثال: جرد فعلي"></label>
+          <button type="submit">تنفيذ التعديل</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ============ الصيانة ============ -->
+    <section id="tab-repairs" class="hidden">
+      <div class="card">
+        <div class="repairs-head">
+          <h2>الصيانة اللي عندنا</h2>
+          <button type="button" id="repairIntakeToggle" class="repair-intake-toggle"
+            aria-expanded="false">+ استلام جهاز صيانة</button>
+        </div>
+        <div id="repairsSummary" class="summary-strip"></div>
+        <div class="split-layout">
+          <div id="repairsBoard" class="list-panel repair-list"></div>
+          <aside class="details-panel">
+            <div id="repairDetails" aria-live="polite"></div>
+            <details class="more repair-actions" id="repairActionsDetails">
+        <summary><strong>تكلفة / دفعة / سداد محل — على الطلب المختار</strong></summary>
+        <h3>تكلفة مباشرة (قطعة أو حساب محل خارجي)</h3>
+        <p class="muted">القطعة لا تدخل المخزن أبدًا. التكلفة بتتضاف على حساب المحل الثابت
+          (قطع الغيار للبسيطة، والصيانة الخارجية للتقيلة) وتتسدد في التسوية الشهرية فوق.</p>
+        <form id="repairCostForm" class="simple-form">
+          <label>طلب الصيانة <select id="rcOrder" required></select></label>
+          <div id="rcDescChips" class="chip-row"></div>
+          <label>الوصف <input id="rcDesc" required placeholder="مثال: شاشة / حساب المحل الخارجي"></label>
+          <label>التكلفة (جنيه) <input id="rcAmount" type="number" min="0" step="100" required></label>
+          <p id="rcShopHint" class="preview preview-paid"></p>
+          <button type="submit">تسجيل التكلفة على حساب المحل</button>
+        </form>
+        <h3>دفعة من العميل (عربون أو جزئي)</h3>
+        <form id="repairPaymentForm" class="simple-form">
+          <label>طلب الصيانة <select id="rpOrder" required></select></label>
+          <label>المبلغ (جنيه) <input id="rpAmount" type="number" min="0" step="100" required></label>
+          <div class="pay-methods" data-pay-group="rp">
+            <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+            <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+            <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+          </div>
+          <button type="submit">تسجيل الدفعة</button>
+        </form>
+        <p class="muted">سداد المحلات بيتم من «تسوية محلات الصيانة» فوق،
+          بالمبلغ كله أو جزء منه، من غير ما تختار كل تكلفة لوحدها.</p>
+      </details>
+          </aside>
+        </div>
+        <details class="more settlement-details" id="settlementDetails">
+          <summary><strong id="settlementSummaryText">تسوية محلات الصيانة الشهرية</strong></summary>
+          <div id="repairSettlement" class="settlement-box" aria-live="polite"></div>
+        </details>
+        <details class="more">
+          <summary>طلبات خلصت قبل كده</summary>
+          <div id="repairsDone"></div>
+        </details>
+      </div>
+
+      <div class="card hidden" id="repairIntakeCard">
+        <h2>استلام جهاز صيانة جديد</h2>
+        <p class="screen-intro">اختار العطل والنوع بالدوس، والعربون اختياري.</p>
+        <form id="repairForm" class="simple-form">
+          <div>
+            <div class="section-heading">العميل والجهاز</div>
+            <div id="repRecentCustomers" class="chip-row"></div>
+            <div class="two-col">
+              <label>اسم العميل <input id="repCustomerName" required placeholder="اسم العميل"></label>
+              <label>رقم الهاتف (اختياري) <input id="repCustomerPhone" type="tel" placeholder="01xxxxxxxxx"></label>
+            </div>
+          </div>
+          <div>
+            <span class="field-title">آخر موديلات جت صيانة أو اتباعت (دوس يعبّي الجهاز)</span>
+            <div id="repRecentModels" class="chip-row"></div>
+          </div>
+          <label>الجهاز <input id="repDevice" required placeholder="دوس واختار الموديل، أو اكتب للفلترة…" autocomplete="off"></label>
+          <div>
+            <div class="section-heading">العطل ونوع الصيانة</div>
+            <span class="field-title">العطل (دوس على اللي ينطبق — ممكن عطلين مع بعض)</span>
+            <div id="repFaultChips" class="chip-row"></div>
+            <label id="repOtherFaultWrap" class="hidden">اكتب العطل التاني بنفسك
+              <input id="repOtherFault" placeholder="مثال: زرار الباور بيعلق، أو الشحن بيقطع"></label>
+            <p id="repFaultPriceHint" class="preview" aria-live="polite"></p>
+            <label>ملحوظة زيادة على العطل (اختياري) <input id="repFaultNote" placeholder="مثال: الشاشة مكسورة من فوق"></label>
+          </div>
+          <div>
+            <span class="field-title">نوع الصيانة</span>
+            <div id="repTypeToggle" class="toggle-row">
+              <button type="button" class="toggle-btn active" data-rep-type="simple">بسيطة — قطعة من محل قطع الغيار</button>
+              <button type="button" class="toggle-btn" data-rep-type="heavy">تقيلة — محل الصيانة الخارجية</button>
+            </div>
+            <p id="repShopHint" class="field-hint"></p>
+          </div>
+          <div>
+            <span class="field-title">استلمت مع الجهاز إيه؟</span>
+            <div id="repAccessoryChips" class="chip-row"></div>
+            <label id="repOtherAccessoryWrap" class="hidden">اكتب اللي استلمته معاه
+              <input id="repOtherAccessory" placeholder="مثال: قلم، أو علبة أصلية"></label>
+          </div>
+          <div class="section-heading">الاتفاق والعربون</div>
+          <div class="two-col">
+            <label>المتفق عليه مع العميل (جنيه) <input id="repAgreed" type="number" min="0" step="100" required></label>
+            <label>عربون دلوقتي (جنيه، اختياري) <input id="repDeposit" type="number" min="0" step="100"></label>
+          </div>
+          <p id="repPreview" class="preview"></p>
+          <div id="repDepositMethodWrap" class="hidden">
+            <span class="field-title">العربون اتدفع إزاي؟</span>
+            <div class="pay-methods" data-pay-group="repDeposit">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-title">هيخلص وهو واقف؟ (صيانة بسيطة سريعة)</span>
+            <div class="toggle-row">
+              <button type="button" class="toggle-btn active" data-rep-quick="no">لا — استلام عادي</button>
+              <button type="button" class="toggle-btn" data-rep-quick="yes">أيوه — خلّص وسلّم وحصّل دلوقتي</button>
+            </div>
+            <div id="repQuickWrap" class="hidden">
+              <label>تكلفة القطعة من محل قطع الغيار (جنيه، اختيارية)
+                <input id="repQuickCost" type="number" min="0" step="100" placeholder="سيبها فاضية لو مفيش قطعة"></label>
+              <p class="field-hint">التكلفة هتتجمع على حساب محل قطع الغيار للتسوية الشهرية، والعميل هيدفع المتفق عليه كله دلوقتي.</p>
+              <span class="field-title">العميل هيدفع إزاي؟</span>
+              <div class="pay-methods" data-pay-group="repQuick">
+                <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+                <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+                <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="big-submit" id="repSubmitBtn">استلام الجهاز</button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ============ الديون والعملاء ============ -->
+    <section id="tab-debts" class="hidden">
+      <div class="split-layout">
+      <div class="card list-panel">
+        <h2>ديون لسه مفتوحة</h2>
+        <p class="screen-intro">الأقدم الأول. دوس على الدين والمبلغ هيتعبى بالمتبقي كله للتحصيل.</p>
+        <div id="debtsSummary" class="summary-strip"></div>
+        <label class="search-field">دوّر في الديون
+          <input id="debtSearch" type="search" placeholder="دوّر باسم العميل أو رقمه…">
+        </label>
+        <div id="debtsList"></div>
+      </div>
+      <div class="card details-panel">
+        <h2>تحصيل دين</h2>
+        <p id="payDebtWho" class="pay-debt-who">دوس على دين من القائمة، والمبلغ هيتعبى بالمتبقي كله.</p>
+        <form id="payDebtForm" class="simple-form">
+          <input type="hidden" id="payDebtSelect">
+          <div class="chip-row">
+            <button type="button" class="chip" data-quick-amount="payDebtAmount:1">الكل</button>
+            <button type="button" class="chip" data-quick-amount="payDebtAmount:0.5">النص</button>
+          </div>
+          <label>مبلغ السداد (جنيه) <input id="payDebtAmount" type="number" min="0" step="100" required></label>
+          <div class="pay-methods" data-pay-group="payDebt">
+            <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+            <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+            <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+          </div>
+          <button type="submit" class="big-submit">تسجيل السداد</button>
+        </form>
+        <div id="debtDetails"></div>
+      </div>
+      </div>
+      <div class="card">
+        <h2>العملاء <span class="muted">(آخر من اتعاملت معاهم الأول)</span></h2>
+        <label class="search-field">دوّر في العملاء
+          <input id="customerSearch" type="search" placeholder="دوّر باسم العميل أو رقمه…">
+        </label>
+        <div id="customersList"></div>
+        <details class="more">
+          <summary>إضافة عميل / دين يدوي / رد رصيد دائن</summary>
+          <h3>إضافة عميل</h3>
+          <form id="customerForm" class="simple-form">
+            <label>اسم العميل <input id="custName" required></label>
+            <label>رقم الهاتف (اختياري) <input id="custPhone"></label>
+            <button type="submit">إضافة عميل</button>
+          </form>
+          <h3>دين يدوي أو افتتاحي من الدفتر</h3>
+          <form id="manualDebtForm" class="simple-form">
+            <label>اسم العميل <input id="mdCustomer" required></label>
+            <label>المبلغ (جنيه) <input id="mdAmount" type="number" min="0" step="100" required></label>
+            <div class="chip-row" id="mdTypeChips">
+              <button type="button" class="chip active" data-md-type="opening">افتتاحي من الدفتر</button>
+              <button type="button" class="chip" data-md-type="manual">يدوي</button>
+            </div>
+            <button type="submit">تسجيل الدين</button>
+          </form>
+          <h3>رد رصيد دائن لعميل</h3>
+          <form id="creditRefundForm" class="simple-form">
+            <label>العميل <select id="creditCustomer" required></select></label>
+            <label>المبلغ (جنيه) <input id="creditAmount" type="number" min="0" step="100" required></label>
+            <div class="pay-methods" data-pay-group="credit">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+            <button type="submit">رد الرصيد</button>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ الخزنة ============ -->
+    <section id="tab-treasury" class="hidden">
+      <div class="card">
+        <h2>فلوس الخزنة</h2>
+        <div id="treasuryTotal"></div>
+        <div id="treasuryBalances" class="treasury-grid"></div>
+      </div>
+      <div class="card">
+        <h2>تقفيل اليوم</h2>
+        <p class="screen-intro">عد الفلوس فعليًا واكتبها، أو دوس «العد زي الدفاتر» لو عدّيت ولقيته مطابق.</p>
+        <form id="closeDayForm" class="simple-form">
+          <label>التاريخ <input id="closeDate" type="date" required></label>
+          <div class="chip-row">
+            <button type="button" class="chip" id="countedLikeBooks">العد زي الدفاتر ✓</button>
+          </div>
+          <div class="two-col">
+            <label>الكاش الفعلي بعد العد (جنيه) <input id="countedCash" type="number" step="100"></label>
+            <label>فودافون كاش الفعلي (جنيه) <input id="countedVodafone" type="number" step="100"></label>
+          </div>
+          <label>إنستاباي الفعلي (جنيه) <input id="countedInstapay" type="number" step="100"></label>
+          <p id="countedPreview" class="preview" aria-live="polite"></p>
+          <label id="varianceReasonWrap" class="hidden">سبب الفرق (مطلوب عشان فيه فرق) <input id="varianceReason"></label>
+          <button type="submit" class="big-submit">تقفيل اليوم</button>
+        </form>
+        <div id="closeResult"></div>
+        <details class="more"><summary>أيام اتقفلت قبل كده</summary><div id="closingsTable"></div></details>
+      </div>
+      <div class="card">
+        <div class="section-heading">مصروف محل</div>
+        <form id="expenseForm" class="simple-form">
+          <div>
+            <span class="field-title">المصروف على إيه؟</span>
+            <div id="expCategoryChips" class="chip-row"></div>
+          </div>
+          <label>المبلغ (جنيه) <input id="expAmount" type="number" min="0" step="100" required></label>
+          <label id="expDescWrap">ملحوظة (اختياري) <input id="expDesc" placeholder="مثال: فاتورة النت"></label>
+          <div class="pay-methods" data-pay-group="exp">
+            <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+            <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+            <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+          </div>
+          <button type="submit" class="big-submit">تسجيل المصروف</button>
+        </form>
+        <details class="more">
+          <summary>مسحوب شخصي</summary>
+          <p class="muted">المسحوب ينقص الخزنة بس، ومش بيتحسب مصروف ولا ينقص الربح.</p>
+          <form id="withdrawalForm" class="simple-form">
+            <label>المبلغ (جنيه) <input id="wdAmount" type="number" min="0" step="100" required></label>
+            <label>ملحوظة <input id="wdNotes"></label>
+            <div class="pay-methods" data-pay-group="wd">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+            <button type="submit">تسجيل المسحوب</button>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ التقارير ============ -->
+    <section id="tab-reports" class="hidden">
+      <div class="card">
+        <h2>تقرير</h2>
+        <p class="screen-intro">اختار الفترة بالدوس، وصافي الربح والمبيعات والتحصيل فوق.</p>
+        <div class="chip-row" id="reportPeriodChips">
+          <button type="button" class="chip active" data-period="today">النهاردة</button>
+          <button type="button" class="chip" data-period="week">الأسبوع</button>
+          <button type="button" class="chip" data-period="month">الشهر</button>
+          <button type="button" class="chip" data-period="custom">فترة معينة</button>
+        </div>
+        <form id="reportForm" class="simple-form">
+          <div id="reportCustomDates" class="two-col hidden">
+            <label>من تاريخ <input id="reportFrom" type="date"></label>
+            <label>إلى تاريخ <input id="reportTo" type="date"></label>
+          </div>
+          <button type="submit" class="big-submit">عرض التقرير</button>
+        </form>
+        <div id="reportResult"></div>
+      </div>
+    </section>
+
+    <!-- ============ سجل الحركات ============ -->
+    <section id="tab-audit" class="hidden">
+      <div class="card">
+        <h2>حصل إيه؟ سجل الحركات</h2>
+        <p class="screen-intro">كل عملية متسجلة، ودوّر برقم IMEI أو اسم أو رقم عملية.</p>
+        <label class="search-field">دوّر في سجل الحركات
+          <input id="auditSearch" type="search" placeholder="دوّر برقم IMEI أو اسم عميل أو مورد أو رقم عملية…">
+        </label>
+        <div id="auditTable"></div>
+        <details class="more">
+          <summary>تاريخ جهاز برقم IMEI</summary>
+        <form id="deviceHistoryForm" class="simple-form">
+          <label>رقم IMEI <input id="historyImei" required></label>
+          <button type="submit">عرض تاريخ الجهاز</button>
+        </form>
+        <div id="deviceHistoryResult"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ الإعدادات ============ -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>الإعدادات</h2>
+        <p class="screen-intro">اسم المحل وأول شاشة، والأرصدة الافتتاحية متخبية تحت.</p>
+        <form id="settingsForm" class="simple-form">
+          <label>اسم المحل <input id="setShopName"></label>
+          <div class="two-col">
+            <label>اسم محل قطع الغيار الثابت <input id="setPartsShopName" placeholder="محل قطع الغيار"></label>
+            <label>اسم محل الصيانة الخارجية الثابت <input id="setExternalShopName" placeholder="محل الصيانة الخارجية"></label>
+          </div>
+          <p class="muted">دول المحلان الثابتان اللي تكاليف الصيانة بتتجمع عليهم وبتتسدد شهريًا من شاشة الصيانة.</p>
+          <div>
+            <span class="field-title">أول شاشة عند الفتح</span>
+            <div class="chip-row" id="setFirstScreenChips">
+              <button type="button" class="chip" data-first-screen="home">الرئيسية</button>
+              <button type="button" class="chip" data-first-screen="sale">بيع</button>
+              <button type="button" class="chip" data-first-screen="stock">المخزن</button>
+              <button type="button" class="chip" data-first-screen="repairs">الصيانة</button>
+            </div>
+          </div>
+          <button type="submit">حفظ الإعدادات</button>
+        </form>
+        <details class="more">
+          <summary>أرصدة افتتاحية من الدفتر</summary>
+          <h3>رصيد خزنة افتتاحي</h3>
+          <form id="openingTreasuryForm" class="simple-form">
+            <div class="pay-methods" data-pay-group="ot">
+              <button type="button" class="pay-btn active" data-method="cash">كاش</button>
+              <button type="button" class="pay-btn" data-method="vodafone">فودافون كاش</button>
+              <button type="button" class="pay-btn" data-method="instapay">إنستاباي</button>
+            </div>
+            <label>الرصيد الافتتاحي (جنيه) <input id="otAmount" type="number" min="0" step="100" required></label>
+            <button type="submit">تسجيل الرصيد الافتتاحي</button>
+          </form>
+          <h3>مستحق مورد افتتاحي</h3>
+          <form id="openingSupplierForm" class="simple-form">
+            <label>اسم المورد <input id="osName" required></label>
+            <label>المبلغ المستحق (جنيه) <input id="osAmount" type="number" min="0" step="100" required></label>
+            <button type="submit">تسجيل المستحق الافتتاحي</button>
+          </form>
+        </details>
+      </div>
+      <div class="card">
+        <h2>النسخة الاحتياطية والتجربة</h2>
+        <p class="screen-intro">النسخة الاحتياطية أهم زر هنا. التجربة منفصلة تمامًا عن الشغل الحقيقي.</p>
+        <p id="backupInfo" class="muted"></p>
+        <div class="row">
+          <button id="backupBtn2" type="button">اعمل نسخة احتياطية</button>
+          <button id="restoreBtn2" type="button" class="secondary">رجّع نسخة احتياطية</button>
+        </div>
+        <p class="muted">انقل النسخة الاحتياطية لفلاشة أو مكان خارج اللابتوب. النسخة اللي على نفس الجهاز لا تحميك لو الجهاز ضاع أو عطل.</p>
+        <div class="row">
+          <button id="demoBtn" type="button" class="secondary">فتح وضع التجربة ببيانات مثال</button>
+          <button id="realBtn" type="button" class="secondary">بدء العمل الحقيقي</button>
+          <button id="clearDemoBtn" type="button" class="secondary">مسح بيانات التجربة</button>
+        </div>
+        <p class="muted">بيانات التجربة في ملف منفصل تمامًا، ومسحها لا يلمس الشغل الحقيقي.</p>
+      </div>
+    </section>
+        <footer class="design-credit" dir="ltr"><span class="credit-by">Designed by</span> <span class="credit-name">Osama Shaheen</span></footer>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
