@@ -1,0 +1,54 @@
+{
+  "build": {
+    "appId": "com.local.phoneshop",
+    "productName": "H store",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "README.md"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "H-store-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "H store - محل التليفونات",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "description": "نظام إدارة محل تليفونات صغير — يعمل محليًا دون إنترنت",
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "main": "src/main.js",
+  "name": "phone-shop-app",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win nsis",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "version": "1.11.1",
+  "author": "H store"
+}
