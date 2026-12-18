@@ -2,6 +2,8 @@
 
 Offline Windows desktop application for a small phone shop, built to replace a paper notebook. Arabic RTL interface designed for fast daily use on a single laptop, with no internet, login, or cloud dependency.
 
+[![CI](https://github.com/osama-shaheen7/h-store-phone-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/osama-shaheen7/h-store-phone-shop/actions/workflows/ci.yml)
+
 **In production use at a real phone shop.**
 
 ![Home screen](docs/v110-home-1366.png)
