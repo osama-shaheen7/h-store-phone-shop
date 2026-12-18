@@ -30,7 +30,7 @@ Offline Windows desktop application for a small phone shop, built to replace a p
 - Arabic-Indic numerals (٢٢٠٠٠) accepted in money fields.
 - Local-time timestamps throughout; day closing follows the shop's real day.
 - Numbered, idempotent database migrations.
-- Electron security: `contextIsolation: true`, `nodeIntegration: false`.
+- Electron security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
 
 ## Tech stack
 
@@ -44,7 +44,7 @@ Electron · Node.js · SQLite (`node:sqlite`, no native rebuild) · Vanilla HTML
 npm test
 ```
 
-Externally QA-tested with full financial reconciliation (zero difference).
+The accounting logic was externally reviewed, and its operations were reconciled in testing with zero difference. CI runs the non-Electron test subset on every push; the full 141-test suite runs locally with `npm test`.
 
 ## Run locally
 
