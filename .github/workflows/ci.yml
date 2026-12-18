@@ -8,6 +8,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --ignore-scripts
+      - run: npm ci --ignore-scripts
       - name: Run tests (excluding Electron UI tests, which need a display)
         run: node --test $(ls test/*.test.js | grep -v -E 'phase15|phase16|phase17|phase20|phase21|phase29')
