@@ -15,6 +15,8 @@ python3 deploy/demo/make-demo-db.py deploy/demo/phone-shop.db
 HSTORE_DB=deploy/demo/phone-shop.db python3 deploy/server.py
 ```
 
+![Status page](docs/status-page.png)
+
 ![Home screen](docs/v110-home-1366.png)
 
 ## What it does
