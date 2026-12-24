@@ -89,11 +89,10 @@ def summary():
         db.close()
 
     return {
-        "date": report_date,
         "report_date": report_date,
         "data_source": "synthetic demo",
         "schema_version": version,
-        "today_completed_sales": {
+        "completed_sales": {
             "count": sales["sales_count"],
             "total_egp": round(sales["total_piasters"] / 100, 2),
         },
@@ -118,6 +117,7 @@ PAGE = """<!doctype html>
   .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; }
   .ok { background: #14532d; color: #86efac; }
   .bad { background: #7f1d1d; color: #fca5a5; }
+  a { color: #7dd3fc; }
   .note { font-size: 12px; opacity: .65; margin-top: 18px; unicode-bidi: plaintext; }
 </style>
 </head>
@@ -141,7 +141,7 @@ def index_html():
         data = summary()
         state, cls = "\u0634\u063a\u0627\u0644\u0629", "ok"
     except FileNotFoundError:
-        data = {"error": "\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\u0629 \u0641\u064a " + DB_PATH}
+        data = {"error": "\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\u0629 \u0641\u064a "}
         state, cls = "\u0645\u0634 \u0634\u063a\u0627\u0644\u0629", "bad"
     except sqlite3.Error as err:
         data = {"error": "\u062e\u0637\u0623 \u0641\u064a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a: %s" % err}
@@ -151,10 +151,10 @@ def index_html():
     if "error" in data:
         rows.append('<tr><td>\u0627\u0644\u062e\u0637\u0623</td><td style="unicode-bidi:plaintext;text-align:left">%s</td></tr>' % data["error"])
     else:
-        sales = data["today_completed_sales"]
-        rows.append("<tr><td>\u0627\u0644\u062a\u0627\u0631\u064a\u062e</td><td>%s</td></tr>" % data["date"])
-        rows.append("<tr><td>\u0645\u0628\u064a\u0639\u0627\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647 (\u0645\u0643\u062a\u0645\u0644\u0629)</td><td>%d</td></tr>" % sales["count"])
-        rows.append("<tr><td>\u0625\u062c\u0645\u0627\u0644\u064a \u0645\u0628\u064a\u0639\u0627\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647 (\u062c.\u0645)</td><td>%.2f</td></tr>" % sales["total_egp"])
+        sales = data["completed_sales"]
+        rows.append("<tr><td>\u0627\u0644\u062a\u0627\u0631\u064a\u062e</td><td>%s</td></tr>" % data["report_date"])
+        rows.append("<tr><td>\u0645\u0628\u064a\u0639\u0627\u062a \u064a\u0648\u0645 %s (\u0645\u0643\u062a\u0645\u0644\u0629)" % data["report_date"] + "</td><td>%d</td></tr>" % sales["count"])
+        rows.append("<tr><td>\u0625\u062c\u0645\u0627\u0644\u064a \u0645\u0628\u064a\u0639\u0627\u062a \u064a\u0648\u0645 %s (\u062c.\u0645)" % data["report_date"] + "</td><td>%.2f</td></tr>" % sales["total_egp"])
         rows.append("<tr><td>\u0623\u062c\u0647\u0632\u0629 \u0641\u064a \u0627\u0644\u0645\u062e\u0632\u0646</td><td>%d</td></tr>" % data["devices_in_stock"])
         rows.append("<tr><td>\u0623\u0635\u0646\u0627\u0641 \u0642\u0631\u0628\u062a \u062a\u062e\u0644\u0635</td><td>%d</td></tr>" % data["accessories_low_stock"])
         rows.append("<tr><td>\u0625\u0635\u062f\u0627\u0631 \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a</td><td>%s</td></tr>" % data["schema_version"])
@@ -164,6 +164,40 @@ def index_html():
                 .replace("__STATE__", state)
                 .replace("__ROWS__", "\n".join(rows))
                 .replace("__REPORT_DATE__", str(data.get("report_date", ""))))
+
+
+def route(method, path):
+    """Single routing table shared by the socket server and the WSGI wrapper.
+    Returns (status, content_type, body_bytes, extra_headers)."""
+    path = path.split("?")[0].rstrip("/") or "/"
+    if method not in ("GET", "HEAD"):
+        return 405, "application/json; charset=utf-8", json.dumps(
+            {"error": "method not allowed"}).encode(), [("Allow", "GET, HEAD")]
+    def j(status, payload):
+        return status, "application/json; charset=utf-8", json.dumps(
+            payload, ensure_ascii=False).encode("utf-8"), []
+    if path == "/health":
+        return j(200, {"status": "ok", "service": "hstore-api",
+                       "uptime_seconds": int(time.time() - STARTED_AT)})
+    if path == "/ready":
+        try:
+            db = open_db()
+            try:
+                version = schema_version(db)
+            finally:
+                db.close()
+        except (FileNotFoundError, sqlite3.Error):
+            return j(503, {"status": "unavailable"})
+        return j(200, {"status": "ready", "schema_version": version}) if version else j(503, {"status": "unavailable"})
+    if path == "/api/summary":
+        try:
+            return j(200, summary())
+        except (FileNotFoundError, sqlite3.Error):
+            return j(503, {"status": "unavailable"})
+    if path == "/":
+        return 200, "text/html; charset=utf-8", index_html().encode("utf-8"), []
+    return j(404, {"error": "not found",
+                   "paths": ["/", "/health", "/ready", "/api/summary"]})
 
 
 class Handler(BaseHTTPRequestHandler):

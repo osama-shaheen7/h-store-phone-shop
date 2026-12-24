@@ -30,7 +30,7 @@ def test_report_date_from_data(tmp_path=None):
         import importlib, server
         server.DB_PATH = db
         data = server.summary()
-        assert data["report_date"] == data["date"]
+        assert "date" not in data and "completed_sales" in data
         assert data["data_source"] == "synthetic demo"
 
 if __name__ == "__main__":
