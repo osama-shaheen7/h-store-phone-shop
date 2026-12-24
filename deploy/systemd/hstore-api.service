@@ -1,0 +1,43 @@
+[Unit]
+Description=H Store read-only status API
+Documentation=https://github.com/osama-shaheen7/h-store-phone-shop/tree/main/deploy
+After=network-online.target
+Wants=network-online.target
+
+# Give up after 5 failed starts inside 60 seconds instead of looping forever.
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=hstore
+Group=hstore
+
+Environment=HSTORE_DB=/var/lib/hstore/phone-shop.db
+Environment=HSTORE_BIND=127.0.0.1
+Environment=HSTORE_PORT=8080
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+ExecStart=/usr/bin/python3 /opt/hstore/deploy/server.py
+
+# Restart when the process crashes (SIGKILL, non-zero exit).
+# Note: a plain SIGTERM or 'systemctl stop' is a clean stop, not a crash, so it
+# does not restart - that is what makes 'systemctl stop' usable.
+Restart=on-failure
+RestartSec=5
+
+# Limits: the service cannot change system files, cannot see /root or /home,
+# and cannot write anywhere except its own data folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/hstore
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
