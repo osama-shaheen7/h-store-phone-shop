@@ -1,0 +1,16 @@
+# /etc/cron.d/hstore-backup
+#
+# Copy this file to /etc/cron.d/hstore-backup, then:
+#   sudo chown root:root /etc/cron.d/hstore-backup
+#   sudo chmod 644 /etc/cron.d/hstore-backup
+#
+# Five time fields (minute hour day-of-month month day-of-week), then the user
+# to run as, then the command. This one runs every day at 02:17.
+#
+# Why 02:17 and not 02:00: every server that uses "00" fires at the same moment;
+# a few minutes off spreads the load. The shop is closed at that hour either way.
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+17 2 * * * root /opt/hstore/deploy/backup-db.sh >> /var/log/hstore-backup.log 2>&1
