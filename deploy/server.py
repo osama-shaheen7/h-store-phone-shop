@@ -63,14 +63,16 @@ def summary():
     ('YYYY-MM-DD HH:MM:SS'), so "today" is the server's local date. The server
     timezone must match the shop's timezone.
     """
-    today = date.today()
-    start_dt = datetime(today.year, today.month, today.day)
-    start = start_dt.strftime("%Y-%m-%d %H:%M:%S")
-    end = (start_dt + timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
-
     db = open_db()
     try:
         db.row_factory = sqlite3.Row
+        latest = db.execute(
+            "SELECT MAX(substr(sold_at, 1, 10)) FROM sales WHERE status = 'completed'"
+        ).fetchone()[0]
+        report_date = latest or date.today().isoformat()
+        start_dt = datetime.strptime(report_date, "%Y-%m-%d")
+        start = start_dt.strftime("%Y-%m-%d %H:%M:%S")
+        end = (start_dt + timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
         sales = db.execute(
             "SELECT COUNT(*) AS sales_count, COALESCE(SUM(total_piasters), 0) AS total_piasters "
             "FROM sales WHERE status = 'completed' AND sold_at >= ? AND sold_at < ?",
@@ -87,7 +89,9 @@ def summary():
         db.close()
 
     return {
-        "date": today.isoformat(),
+        "date": report_date,
+        "report_date": report_date,
+        "data_source": "synthetic demo",
         "schema_version": version,
         "today_completed_sales": {
             "count": sales["sales_count"],
@@ -120,11 +124,11 @@ PAGE = """<!doctype html>
 <body>
 <div class="card">
 <h1>H Store - \u062d\u0627\u0644\u0629 \u0627\u0644\u062e\u062f\u0645\u0629</h1>
-<p>\u0627\u0644\u062d\u0627\u0644\u0629: <span class="badge __CLS__">__STATE__</span></p>
+<p>\u062e\u062f\u0645\u0629 \u0635\u063a\u064a\u0631\u0629 \u0628\u062a\u0639\u0631\u0636 \u0623\u0631\u0642\u0627\u0645 \u0645\u062d\u0644 \u062a\u0644\u064a\u0641\u0648\u0646\u0627\u062a \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u0633.</p><p>\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u062a\u062c\u0631\u064a\u0628\u064a\u0629 \u0645\u0648\u0644\u0651\u062f\u0629 \u2014 \u0628\u062a\u0627\u0631\u064a\u062e __REPORT_DATE__</p><p><a href="https://github.com/osama-shaheen7/h-store-phone-shop">GitHub repo</a></p><p>\u0627\u0644\u062d\u0627\u0644\u0629: <span class="badge __CLS__">__STATE__</span></p>
 <table>
 __ROWS__
 </table>
-<p class="note">hstore-api \u062e\u0644\u0641 Nginx - 127.0.0.1:__PORT__</p>
+<p class="note">Python WSGI demo on PythonAnywhere \u00b7 read-only SQLite snapshot</p>
 </div>
 </body>
 </html>
@@ -159,7 +163,7 @@ def index_html():
     return (PAGE.replace("__CLS__", cls)
                 .replace("__STATE__", state)
                 .replace("__ROWS__", "\n".join(rows))
-                .replace("__PORT__", str(PORT)))
+                .replace("__REPORT_DATE__", str(data.get("report_date", ""))))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -171,6 +175,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
@@ -179,8 +184,27 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
+
+    def _method_not_allowed(self):
+        body = json.dumps({"error": "method not allowed"}).encode("utf-8")
+        self.send_response(405)
+        self.send_header("Allow", "GET, HEAD")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_POST = _method_not_allowed
+    do_PUT = _method_not_allowed
+    do_PATCH = _method_not_allowed
+    do_DELETE = _method_not_allowed
+
+    def do_HEAD(self):
+        self.do_GET()
 
     def do_GET(self):
         path = self.path.split("?")[0].rstrip("/") or "/"
@@ -203,7 +227,7 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     db.close()
                 if version == 0:
-                    self.send_json(503, {"status": "not-ready", "reason": "database has no schema"})
+                    self.send_json(503, {"status": "unavailable"})
                 else:
                     self.send_json(200, {"status": "ready", "schema_version": version})
             except FileNotFoundError:
@@ -213,7 +237,7 @@ class Handler(BaseHTTPRequestHandler):
                     "db_path": DB_PATH,
                 })
             except sqlite3.Error as err:
-                self.send_json(503, {"status": "not-ready", "reason": "database error: %s" % err})
+                self.send_json(503, {"status": "unavailable"})
 
         elif path == "/api/summary":
             try:
@@ -225,7 +249,7 @@ class Handler(BaseHTTPRequestHandler):
                     "db_path": DB_PATH,
                 })
             except sqlite3.Error as err:
-                self.send_json(503, {"status": "not-ready", "reason": "database error: %s" % err})
+                self.send_json(503, {"status": "unavailable"})
 
         elif path == "/":
             self.send_html(200, index_html())

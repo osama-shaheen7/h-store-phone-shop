@@ -24,12 +24,22 @@ def _json(start_response, status, payload):
         ("Content-Type", "application/json; charset=utf-8"),
         ("Content-Length", str(len(body))),
         ("Cache-Control", "no-store"),
+        ("X-Content-Type-Options", "nosniff"),
     ])
     return [body]
 
 
 def application(environ, start_response):
     path = (environ.get("PATH_INFO") or "/").rstrip("/") or "/"
+    if environ.get("REQUEST_METHOD", "GET") not in ("GET", "HEAD"):
+        body = json.dumps({"error": "method not allowed"}).encode("utf-8")
+        start_response("405 Method Not Allowed", [
+            ("Allow", "GET, HEAD"),
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+            ("X-Content-Type-Options", "nosniff"),
+        ])
+        return [body]
 
     if path == "/health":
         return _json(start_response, "200 OK", {
@@ -47,13 +57,13 @@ def application(environ, start_response):
                 db.close()
         except FileNotFoundError:
             return _json(start_response, "503 Service Unavailable",
-                         {"status": "not-ready", "reason": "database not found"})
+                         {"status": "unavailable"})
         except sqlite3.Error as err:
             return _json(start_response, "503 Service Unavailable",
-                         {"status": "not-ready", "reason": "database error: %s" % err})
+                         {"status": "unavailable"})
         if version == 0:
             return _json(start_response, "503 Service Unavailable",
-                         {"status": "not-ready", "reason": "database has no schema"})
+                         {"status": "unavailable"})
         return _json(start_response, "200 OK",
                      {"status": "ready", "schema_version": version})
 
@@ -62,16 +72,17 @@ def application(environ, start_response):
             return _json(start_response, "200 OK", server.summary())
         except FileNotFoundError:
             return _json(start_response, "503 Service Unavailable",
-                         {"status": "not-ready", "reason": "database not found"})
+                         {"status": "unavailable"})
         except sqlite3.Error as err:
             return _json(start_response, "503 Service Unavailable",
-                         {"status": "not-ready", "reason": "database error: %s" % err})
+                         {"status": "unavailable"})
 
     if path == "/":
         body = server.index_html().encode("utf-8")
         start_response("200 OK", [
             ("Content-Type", "text/html; charset=utf-8"),
             ("Content-Length", str(len(body))),
+            ("X-Content-Type-Options", "nosniff"),
         ])
         return [body]
 

@@ -147,3 +147,21 @@ a managed database or a paid disk.
 Each of these is a later step, not a flaw in this one: the point of the project
 is the operating layer - a service that survives a reboot and a crash, sits
 behind a proxy, deploys from git with a rollback, and backs up its data.
+
+## Live demo
+
+https://oosama7.pythonanywhere.com — Python WSGI demo on PythonAnywhere,
+read-only SQLite snapshot with synthetic demo data.
+
+Run locally:
+
+```bash
+python3 deploy/demo/make-demo-db.py deploy/demo/phone-shop.db
+HSTORE_DB=deploy/demo/phone-shop.db python3 deploy/server.py
+```
+
+## إيه الحقيقي وإيه اللي مش حقيقي
+
+- التطبيق وقاعدة البيانات حقيقيين وشغالين في محل.
+- الديمو العام بيخدم بيانات مولّدة (synthetic demo)، مش بيانات المحل.
+- الـendpoints بتثبت نشر وخدمة شغالة، مش ترافيك إنتاج.
