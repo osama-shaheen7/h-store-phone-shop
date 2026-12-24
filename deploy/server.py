@@ -141,7 +141,7 @@ def index_html():
         data = summary()
         state, cls = "\u0634\u063a\u0627\u0644\u0629", "ok"
     except FileNotFoundError:
-        data = {"error": "\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\u0629 \u0641\u064a "}
+        data = {"error": "\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0634 \u0645\u062a\u0627\u062d\u0629 \u062f\u0644\u0648\u0642\u062a\u064a."}
         state, cls = "\u0645\u0634 \u0634\u063a\u0627\u0644\u0629", "bad"
     except sqlite3.Error as err:
         data = {"error": "\u062e\u0637\u0623 \u0641\u064a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a: %s" % err}
@@ -203,97 +203,28 @@ def route(method, path):
 class Handler(BaseHTTPRequestHandler):
     server_version = "hstore-api/1.0"
 
-    def send_json(self, status, payload):
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    def log_message(self, fmt, *args):
+        sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+
+    def _handle(self):
+        status, ctype, body, extra = route(self.command, self.path)
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in extra:
+            self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
-    def send_html(self, status, html):
-        body = html.encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _method_not_allowed(self):
-        body = json.dumps({"error": "method not allowed"}).encode("utf-8")
-        self.send_response(405)
-        self.send_header("Allow", "GET, HEAD")
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.end_headers()
-        self.wfile.write(body)
-
-    do_POST = _method_not_allowed
-    do_PUT = _method_not_allowed
-    do_PATCH = _method_not_allowed
-    do_DELETE = _method_not_allowed
-
-    def do_HEAD(self):
-        self.do_GET()
-
-    def do_GET(self):
-        path = self.path.split("?")[0].rstrip("/") or "/"
-
-        if path == "/health":
-            # Liveness: the process answered. Deliberately does not touch the
-            # database, so a broken database does not get the service killed.
-            self.send_json(200, {
-                "status": "ok",
-                "service": "hstore-api",
-                "uptime_seconds": int(time.time() - STARTED_AT),
-            })
-
-        elif path == "/ready":
-            # Readiness: can we actually serve data?
-            try:
-                db = open_db()
-                try:
-                    version = schema_version(db)
-                finally:
-                    db.close()
-                if version == 0:
-                    self.send_json(503, {"status": "unavailable"})
-                else:
-                    self.send_json(200, {"status": "ready", "schema_version": version})
-            except FileNotFoundError:
-                self.send_json(503, {
-                    "status": "not-ready",
-                    "reason": "database not found",
-                    "db_path": DB_PATH,
-                })
-            except sqlite3.Error as err:
-                self.send_json(503, {"status": "unavailable"})
-
-        elif path == "/api/summary":
-            try:
-                self.send_json(200, summary())
-            except FileNotFoundError:
-                self.send_json(503, {
-                    "status": "not-ready",
-                    "reason": "database not found",
-                    "db_path": DB_PATH,
-                })
-            except sqlite3.Error as err:
-                self.send_json(503, {"status": "unavailable"})
-
-        elif path == "/":
-            self.send_html(200, index_html())
-
-        else:
-            self.send_json(404, {
-                "error": "not found",
-                "paths": ["/", "/health", "/ready", "/api/summary"],
-            })
-
+    do_GET = _handle
+    do_HEAD = _handle
+    do_POST = _handle
+    do_PUT = _handle
+    do_PATCH = _handle
+    do_DELETE = _handle
 
 def main():
     server = ThreadingHTTPServer((BIND_ADDR, PORT), Handler)
