@@ -99,11 +99,46 @@ The "today" figures use the server's local date, because the app stores local
 wall-clock timestamps. Keep the server timezone the same as the shop's
 (`timedatectl` to check, `sudo timedatectl set-timezone Africa/Cairo` to set it).
 
+## Public deployment (Render)
+
+The VM sits inside VirtualBox on a laptop, so it is not a link anyone can open.
+The same service also runs on Render's free tier, which gives a public HTTPS URL
+without a credit card.
+
+What changes:
+
+| On the VM | On Render |
+| --- | --- |
+| systemd starts it and restarts it | Render starts it, health-checks `/ready` every few seconds, and restarts it when it stops answering |
+| Nginx owns port 80 and proxies to `127.0.0.1:8080` | Render terminates TLS and forwards to the port in `$PORT`; the service binds `0.0.0.0` |
+| `deploy.sh` pulls a commit and restarts the service | a push to `main` triggers a build and a deploy; the previous deploy is one click to roll back in the dashboard |
+| `backup-db.sh` + cron, real shop database | not applicable: the filesystem is ephemeral and the data is generated demo data, rebuilt at every deploy |
+
+Files: `render.yaml` at the repo root describes the service, `requirements.txt`
+declares no dependencies, and `deploy/demo/make-demo-db.py` builds the demo
+database the public service reads.
+
+**The public service never reads the shop's real database.** The URL is open to
+the internet and the API has no login, so the public instance runs on generated
+demo data. The real numbers stay on the VM.
+
+Limits of the free instance (Render's docs, checked 2026-12-24):
+
+- 750 instance hours per month, enough for one service running all month
+- spins down after 15 idle minutes; the next request takes about a minute to wake it
+- ephemeral filesystem: the demo database is rebuilt on every deploy
+- no shell access, a single instance, and Render may restart it at any time
+- 512 MB RAM, less than one CPU
+
+Nothing on the public instance writes data, so an ephemeral disk costs nothing
+here. If the shop ever wrote through the API, the database would have to move to
+a managed database or a paid disk.
+
 ## What it does not do yet
 
 - **No Docker, no Kubernetes.** The service runs directly under systemd. Containerising it is the next step when the course reaches Docker.
 - **No CI/CD.** `deploy.sh` is run by hand over SSH. The GitHub Actions workflow in `.github/workflows/ci.yml` runs the app's tests on every push, but nothing deploys automatically yet.
-- **No cloud, no domain, no HTTPS.** It answers on the machine's own address over plain HTTP on port 80.
+- **No cloud VM, no domain of its own, no HTTPS on the VM.** The VM answers on its own address over plain HTTP on port 80. The public option above gets HTTPS from Render, but that is a managed platform, not a cloud machine you administer.
 - **The desktop app still runs on the shop laptop.** The server holds a copy of the database and serves read-only numbers from it. The app does not talk to the server and the copy is refreshed by hand. Making the shop write through the server is a much bigger change than this project.
 - **No authentication.** Everything is read-only and the machine is only reachable from the local network, but the API itself has no login.
 - **One machine.** No load balancer, no second copy, no metrics stack (no Prometheus or Grafana). Health is one curl call.

@@ -15,6 +15,8 @@ Configuration (environment variables, set by the systemd unit):
     HSTORE_DB    path to the database   default /var/lib/hstore/phone-shop.db
     HSTORE_BIND  address to listen on   default 127.0.0.1
     HSTORE_PORT  port to listen on      default 8080
+    PORT         same as HSTORE_PORT, used by platforms such as Render, which
+                 tell the service which port to listen on
 
 Standard library only: no pip packages to install on the server.
 """
@@ -28,7 +30,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DB_PATH = os.environ.get("HSTORE_DB", "/var/lib/hstore/phone-shop.db")
 BIND_ADDR = os.environ.get("HSTORE_BIND", "127.0.0.1")
-PORT = int(os.environ.get("HSTORE_PORT", "8080"))
+# Platforms (Render and similar) pass the port to listen on as PORT.
+PORT = int(os.environ.get("HSTORE_PORT") or os.environ.get("PORT") or "8080")
 STARTED_AT = time.time()
 
 
