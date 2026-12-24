@@ -1,0 +1,26 @@
+# Render Blueprint for the public demo of the H Store status API.
+#
+# Reference: https://render.com/docs/blueprint-spec
+#
+# With this file at the repo root, Render can create the service in one step:
+# New -> Blueprint -> pick this repository -> Apply.
+#
+# The public service runs on generated demo data, never the shop's real
+# database: the URL is open to the internet and the API has no login.
+
+services:
+  - type: web
+    name: h-store-api
+    runtime: python
+    plan: free
+    region: frankfurt # closest Render region to Egypt
+    buildCommand: python3 deploy/demo/make-demo-db.py deploy/demo/phone-shop.db
+    startCommand: python3 deploy/server.py
+    healthCheckPath: /ready
+    envVars:
+      - key: HSTORE_BIND
+        value: 0.0.0.0
+      - key: HSTORE_DB
+        value: deploy/demo/phone-shop.db
+      - key: TZ
+        value: Africa/Cairo

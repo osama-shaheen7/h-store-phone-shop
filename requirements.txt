@@ -1,0 +1,5 @@
+# No third-party dependencies: the service uses only the Python standard library.
+#
+# This file exists because a Python host (Render and similar) runs
+# "pip install -r requirements.txt" by default when no build command is set.
+# An empty list installs nothing and exits cleanly.
