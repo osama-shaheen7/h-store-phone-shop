@@ -6,6 +6,15 @@ Offline Windows desktop application for a small phone shop, built to replace a p
 
 **In production use at a real phone shop.**
 
+**Live demo (read-only status API, synthetic data):** https://oosama7.pythonanywhere.com
+
+Run the status service locally:
+
+```bash
+python3 deploy/demo/make-demo-db.py deploy/demo/phone-shop.db
+HSTORE_DB=deploy/demo/phone-shop.db python3 deploy/server.py
+```
+
 ![Home screen](docs/v110-home-1366.png)
 
 ## What it does
@@ -19,6 +28,8 @@ Offline Windows desktop application for a small phone shop, built to replace a p
 - **Returns, cancellations & exchanges** — documented reversing entries; original operations are never silently edited or deleted. Exchange returns refund only the difference.
 - **Treasury & day closing** — balance per payment method, physical cash count vs. books, variance recorded with a reason.
 - **Reports** — period sales, returns, sales/repair profit, expenses, collections by method, debts, supplier dues, stock value, top models.
+- **Remove from stock** — take a device/accessory out of available stock with a required reason (entry error / taken / damaged / other), no sale, treasury, or profit effect; history is preserved and removal can be undone.
+- **Optional PIN lock** — 4–6 digit PIN asked on open (real data only; demo bypasses), stored only as a salted scrypt hash.
 - **Backup & restore** — consistent SQLite backup, validated full-replace restore with pre-restore safety copy; corrupt files are rejected without touching current data.
 
 ## Engineering highlights
@@ -38,13 +49,13 @@ Electron · Node.js · SQLite (`node:sqlite`, no native rebuild) · Vanilla HTML
 
 ## Tests
 
-141 automated tests covering sales, debts, returns, exchanges, repairs, treasury reconciliation, backup/restore, and UI flows:
+150 automated tests covering sales, debts, returns, exchanges, repairs, treasury reconciliation, backup/restore, and UI flows:
 
 ```bash
 npm test
 ```
 
-The accounting logic was externally reviewed, and its operations were reconciled in testing with zero difference. CI runs the non-Electron test subset on every push; the full 141-test suite runs locally with `npm test`.
+The accounting logic was externally reviewed, and its operations were reconciled in testing with zero difference. CI runs the non-Electron test subset on every push; the full 150-test suite runs locally with `npm test`.
 
 ## Run locally
 
