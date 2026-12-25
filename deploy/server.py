@@ -24,6 +24,7 @@ Standard library only: no pip packages to install on the server.
 import json
 import os
 import sqlite3
+import sys
 import time
 from datetime import date, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
